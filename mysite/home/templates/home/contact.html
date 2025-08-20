@@ -1,0 +1,138 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+{% load widget_tweaks %}
+
+{% block content %}
+<style>
+  .phone-list {
+    list-style: none;
+    padding-left: 0;
+    font-size: 1.1rem; /* Slightly larger text */
+  }
+
+  .phone-list li {
+    margin-bottom: 0.75rem; /* Space between phone numbers */
+    display: flex;
+    align-items: center;
+  }
+
+  .phone-list .material-symbols-outlined {
+    margin-right: 0.5rem;
+    font-size: 1.4rem;
+  }
+
+  .contact-info {
+    font-size: 1.1rem;
+  }
+
+  .contact-info .icon-text {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .contact-info .icon-text .material-symbols-outlined {
+    margin-right: 0.5rem;
+    font-size: 1.4rem;
+  }
+</style>
+
+<div class="container py-5">
+  <!-- Title and Intro -->
+  <h2 class="mb-3">{{ page.title }}</h2>
+  <div class="mb-5 fs-5">
+    {{ page.intro|richtext }}
+  </div>
+
+  <!-- Info and Form -->
+  <div class="row gy-5">
+    <!-- Left: Company Info -->
+    <div class="col-md-6 contact-info">
+      <div class="icon-text">
+        <span class="material-symbols-outlined text-success">location_on</span>
+        <span>{{ company_info.full_address }}</span>
+      </div>
+
+      <div class="icon-text">
+        <span class="material-symbols-outlined text-danger">mail</span>
+        <a href="mailto:{{ company_info.email }}">{{ company_info.email }}</a>
+      </div>
+
+      <ul class="phone-list fs-5" >
+        <li><span class="material-symbols-outlined text-primary">call</span>{{ company_info.info_officer_phone }} ( सूचना अधिकारी )</li>
+        {% for phone in company_info.phone_numbers.all %}
+        <li>
+          <span class="material-symbols-outlined text-primary">call</span>
+          <span>{{ phone.number }} ({{ phone.position }})</span>
+        </li>
+        {% empty %}
+        <li>फोन नम्बर उपलब्ध छैन।</li>
+        {% endfor %}
+      </ul>
+
+      {% if company_info.open %}
+      <div class="icon-text mt-4">
+        <span class="material-symbols-outlined text-info">schedule</span>
+        <span>{{ company_info.open }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Contact Form -->
+    <div class="col-md-6">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-4">
+          <label for="{{ form.name.id_for_label }}" class="form-label">तपाईकाे नाम</label>
+          {{ form.name|add_class:"form-control" }}
+          {% for error in form.name.errors %}
+          <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.email.id_for_label }}" class="form-label">तपाईकाे इमेल</label>
+          {{ form.email|add_class:"form-control" }}
+          {% for error in form.email.errors %}
+          <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.subject.id_for_label }}" class="form-label">बिषय</label>
+          {{ form.subject|add_class:"form-control" }}
+          {% for error in form.subject.errors %}
+          <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.message.id_for_label }}" class="form-label">तपाईकाे सन्देश (optional)</label>
+          {{ form.message|add_class:"form-control" }}
+          {% for error in form.message.errors %}
+          <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm">पठाउनुहोस्</button>
+      </form>
+      {% if show_thank_you %}
+      <div class="alert alert-success mt-4">
+        {{ page.thank_you_text|richtext }}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- Map Embed -->
+  {% if page.map_embed_url %}
+  <div class="mt-5 map-wrapper shadow-sm">
+    <iframe src="{{ page.map_embed_url }}" width="100%" height="400" style="border:0;" allowfullscreen loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

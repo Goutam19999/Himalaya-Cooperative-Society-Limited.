@@ -1,0 +1,80 @@
+{% extends "base2.html" %}
+{% load static %}
+{% block content %}
+<div style="max-width: 700px; margin: 40px auto; font-family: Arial, sans-serif; font-size: 14px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+      <a href="{{ exchange_page.url }}" style="text-decoration: none; color: #007bff;">← Back</a>
+    </div>
+    <div>
+      <h2 style="margin: 0;">{{ currency_code }} Exchange Rate</h2>
+    </div>
+    <div>
+      {% for label in filter_labels %}
+        <a href="?range={{ label }}"
+           style="margin-left: 8px; text-decoration: none;
+                  {% if selected_range == label %}font-weight: bold; color: #000;{% else %}color: #555;{% endif %};
+                  cursor: pointer;">
+          {{ label }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% if history|length > 0 %}
+    <div style="max-width: 600px; margin: auto;">
+      <canvas id="rateChart" height="200"></canvas>
+    </div>
+  {% else %}
+    <p style="color: red;">No historical data available for {{ currency_code }}.</p>
+  {% endif %}
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  const rateHistory = {{ history|safe }};
+  const labels = rateHistory.map(item => item.date);
+  const buyRates = rateHistory.map(item => item.buy);
+  const sellRates = rateHistory.map(item => item.sell);
+
+  const ctx = document.getElementById("rateChart").getContext("2d");
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: "Buying (NPR)",
+          data: buyRates,
+          borderColor: "#4caf50",
+          backgroundColor: "rgba(76, 175, 80, 0.1)",
+          fill: true,
+          tension: 0.3
+        },
+        {
+          label: "Selling (NPR)",
+          data: sellRates,
+          borderColor: "#f44336",
+          backgroundColor: "rgba(244, 67, 54, 0.1)",
+          fill: true,
+          tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          title: { display: true, text: "Date" }
+        },
+        y: {
+          title: { display: true, text: "NPR" },
+          beginAtZero: false
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

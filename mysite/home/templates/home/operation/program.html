@@ -1,0 +1,86 @@
+{% load wagtailimages_tags %}
+{% load static %}
+{% if program %}
+  <style>
+  .btn1 {
+  border: 1px solid #44a500; 
+    color: #44a500;
+    background-color: white;
+    padding: 12px 28px;          
+    font-size: 18px;            
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .btn1:hover {
+    border: none; 
+    background-color: #077502;
+    color: #fff;
+  }
+  .card-padding-vertical {
+    padding-top: 100px !important;    
+    padding-bottom: 100px !important;
+  }
+    .col-custom-5 {
+    width: 20%;
+  }
+
+  @media (max-width: 768px) {
+    .col-custom-5 {
+      width: 50%; /* Two per row on smaller screens */
+    }
+  }
+  </style>
+  <div class="container">
+    <div class="p-3" style="border-bottom: 2px dotted #ccc;">
+      <div class="col-12 text-start mb-3">
+        <h2 style="color: #077502; margin: 0;">सञ्चालित कार्यक्रमहरु</h2>
+      </div>
+    </div>
+    <div class="row g-4 justify-content-center"
+         style="padding-top: 40px;
+                padding-bottom: 40px">
+        {% for service in service_takes %}
+        <div class="col-6 col-md-3">
+          <div class="card h-100 shadow rounded-4 border-0 text-center px-4 card-padding-vertical"
+               style="transition: transform 0.3s ease, box-shadow 0.3s ease">
+            <div class="mx-auto mb-4 d-flex align-items-center justify-content-center"
+                 style="width: 130px;
+                        height: 130px;
+                        background: linear-gradient(135deg, #459b40, #44a500);
+                        border-radius: 50%;
+                        box-shadow: 0 6px 16px rgba(7, 117, 2, 0.7)">
+              <span class="material-symbols-outlined"
+                    style="font-size: 72px;
+                           color: white">{{ service.google_font_icon }}</span>
+            </div>
+            <div class="card-body px-3">
+              <h3 class="card-title fw-semibold" style="color: #077502;">{{ service.title }}</h3>
+               <a href="{% url 'service_take_detail' service.pk %}"><button class="btn1 rounded-pill px-4 mt-3 shadow-sm"
+                      style="font-weight: 600">थप पढ्नुहाेस्</button></a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="row g-4 justify-content-center"
+         style="padding-top: 40px;
+                padding-bottom: 80px">
+{% for exc in program.extensions.all %}
+ 
+  <div class="col-custom-5">
+     <a href="{{ exc.page.url }}" style="text-decoration: none; color: inherit;">
+      <div class="card h-100 shadow rounded-4 border-0 text-center px-4 py-5"
+           style="transition: transform 0.3s ease, box-shadow 0.3s ease">
+        <div class="mx-auto mb-4 d-flex align-items-center justify-content-center"
+             style="width: 130px; height: 130px">
+          <span class="material-symbols-outlined"
+                style="font-size: 130px; color: #6c9a4b">{{ exc.icon }}</span>
+        </div>
+        <h3 class="card-title fw-semibold" style="color: #077502;">{{ exc.name }}</h3>
+      </div>
+    </a>
+  </div>
+{% endfor %}
+
+    </div>
+  </div>
+{% endif %}

@@ -1,0 +1,88 @@
+{% load static %}
+{% load wagtailimages_tags %}
+
+{% if company_info %}
+  <footer>
+    <div class="footer-lagre-img" {% if footer_color %}style="background-color: {{ footer_color }};"{% endif %}>
+      <img src="{% static 'img/p1.jpg' %}" alt="Footer image">
+      <div class="footer-overlay">
+        <div class="c1">
+          <div class="container">
+            <div class="row align-items-center text-white py-2 px-3">
+              <div class="col-md-8 text-start">
+                <h2>हामीसँग तत्काल कुरा गर्न चाहनु हुन्छ ?</h2>
+                <h6>
+                  तपाईले कुनै बिषयमा जानकारी लिनु पर्ने वा केही कुरा गर्नु पर्ने भएमा हामीलाई सम्पर्क गर्न <br> सक्नु
+                  हुनेछ ।
+                </h6>
+              </div>
+              <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <button class="b2">
+                  <span class="material-symbols-outlined">phone_enabled</span>
+                  {{ company_info.info_officer_phone }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="c2">
+          <div class="container mt-4 text-white">
+            <div class="row px-3">
+              <div class="col-md-3 mb-4 text-start">
+                <h2>
+                  <span class="nowrap">{{ company_info.company_name }} संस्था लिमिटेड.</span>
+                </h2>
+                <p>{{ company_info.massage }}</p>
+              </div>
+
+              <div class="col-md-3 mb-4 text-start">
+                <h5>Services</h5>
+                <ul>
+                  {% for service in service_takes %}
+                    <li><a href="{% url 'service_take_detail' service.pk %}">{{ service.title }}</a></li>
+                  {% endfor %}
+                </ul>
+              </div>
+
+              <div class="col-md-3 mb-4 text-start">
+                <h5>Contact</h5>
+                <ul>
+                  <li>{{ company_info.address }}</li>
+                  <li>{{ company_info.email }}</li>
+                  <li>{{ company_info.info_officer_phone }}</li>
+                  <li>
+                    Sunday–Friday<br>
+                    10:00 AM – 5:00 PM
+                  </li>
+                </ul>
+              </div>
+
+              <div class="col-md-3 mb-4 text-start">
+                {% if company_info.important_links %}
+                  <h5>Important Links</h5>
+                  <ul>
+                    {% for block in company_info.important_links %}
+                      <li><a href="{{ block.value.url }}">{{ block.value.title }}</a></li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer Bottom -->
+    <div class="footer-bottom text-white" {% if footer_color %}style="background-color: {{ footer_color }};"{% endif %}>
+      © <span id="current-year"></span> Himalaya Co-operative Society Limited |
+      Developed by: DUMAROO |
+      Maintained by: IT Department of Himalaya Co-operative Society Ltd.
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+  </script>
+{% endif %}

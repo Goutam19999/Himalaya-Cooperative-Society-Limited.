@@ -1,0 +1,313 @@
+{% load static %}
+{% load wagtailcore_tags %}
+{% load wagtailimages_tags %}
+
+<header>
+<style>
+  /* Highlight the active menu link */
+  .nav-menu>li.active>a {
+    color: yellow !important;
+    font-weight: bold;
+  }
+
+  .nav-menu>li>a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .nav-menu li.active li.active>a {
+    color: #ffeb3b !important;
+  }
+
+  /* Hide Google Translate top banner */
+  .goog-te-banner-frame.skiptranslate,
+  body>.skiptranslate {
+    display: none !important;
+  }
+
+  body {
+    top: 0px !important;
+  }
+
+  /* ✅ Fix nav menu layout */
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap; /* Prevent wrapping */
+    gap: 0.9rem;
+    margin-bottom: 0;
+    padding-left: 0;
+  }
+
+  .nav-menu > li {
+    position: relative;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  /* Optional: ensure dropdown spans aren't causing break */
+  .nav-item span.material-symbols-outlined {
+    vertical-align: middle;
+    font-size: 25px;
+  }
+</style>
+
+  <!-- Top bar -->
+  <div style="background-color: {{ header_color|default:'#077502' }}; width: 100%;">
+    <div class="container text-center">
+      <div class="row align-items-center text-white py-2 px-3">
+        <div class="col-auto mb-3 mb-md-0" id="today">
+          <p> {{ formatted_nepali_date }}</p>
+        </div>
+        <div class="col">
+          <ul class="list-unstyled d-flex justify-content-center justify-content-md-end gap-4 mb-0">
+            <li class="d-flex align-items-center">
+
+              <span class="material-symbols-outlined">phone_enabled</span>{{ company_info.info_officer_phone }}
+
+            </li>
+            <li class="d-flex align-items-center">
+              <span class="material-symbols-outlined me-2">mail</span> {{ company_info.email }}
+            </li>
+            <li class="d-flex align-items-center">
+              <span class="material-symbols-outlined me-2">location_on</span>{{ company_info.address }}
+            </li>
+            <li>
+              <button id="btn-english" class="btn btn-sm btn-outline-primary">Eng</button>
+            </li>
+            <li>
+              <button id="btn-nepali" class="btn btn-sm btn-outline-primary">नेपाली</button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="google_translate_element" style="display:none;"></div>
+
+  <!-- Navigation -->
+<!-- Navigation -->
+<div id="navBar" style="background-color: {{ header_color|default:'#35ab35' }};">
+
+ <div class="container">
+    <div class="row align-items-center text-white py-2 px-3
+      {% if nav_alignment == 'none' %} d-flex flex-nowrap {% endif %}
+    ">
+
+      <!-- Logo -->
+      <div class="logo-wrapper" style="flex-shrink: 0;">
+        <a href="/">
+          {% if company_info.logo %}
+            {% image company_info.logo fill-330x100 %}
+          {% endif %}
+        </a>
+      </div>
+
+      {% if nav_alignment != 'none' %}
+        <!-- Break line after logo -->
+        <div class="w-100"></div>
+      {% endif %}
+
+      <!-- Nav Menu -->
+      <div
+        {% if nav_alignment == 'none' %}
+          style="margin-left: 30px; flex-grow: 1;"
+        {% else %}
+          class="col"
+        {% endif %}
+      >
+        <ul class="nav-menu list-unstyled d-flex gap-4 mb-0
+          {% if nav_alignment == 'left' %}
+            justify-content-start
+          {% elif nav_alignment == 'center' %}
+            justify-content-center
+          {% elif nav_alignment == 'right' %}
+            justify-content-end
+          {% endif %}
+        ">
+          {% for item in menu_items %}
+            {% if not item.parent %}
+
+              {% if item.title == "हाम्रो बारे" %}
+              <li class="nav-item dropdown">
+                <a href="#"> {{ item.title }} </a><span class="material-symbols-outlined">keyboard_arrow_down</span>
+                <ul class="submenu">
+                  {% if welcome_message %}
+                  <li>
+                    <a href="{% url 'message_detail' welcome_message.pk %}">संस्थागत जानकारी</a>
+                  </li>
+                  {% endif %}
+                  {% if official_message %}
+                  <li>
+                    <a href="{% url 'message_detail' official_message.pk %}">ब्यवस्थापककाे सन्देश</a>
+                  </li>
+                  {% endif %}
+                  {% for group in employee_groups %}
+                    {% if group.name != "president" %}
+                      <li class="{% if group.subgroups.all %}has-submenu{% endif %}">
+                        <a href="{% pageurl employee_group_page %}?group_id={{ group.id }}">{{ group.name }}</a>
+                        {% if group.subgroups.all %}
+                        <ul class="submenu-right">
+                          {% for subgroup in group.subgroups.all %}
+                            {% if subgroup.name != "Directors" %}
+                              <li>
+                                <a href="{% pageurl employee_group_page %}?group_id={{ subgroup.id }}">{{ subgroup.name }}</a>
+                              </li>
+                            {% endif %}
+                          {% endfor %}
+                        </ul>
+                        {% endif %}
+                      </li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              </li>
+
+              {% elif item.title == "कार्यक्रमहरु" %}
+              <li class="nav-item dropdown">
+                <a href="#"> {{ item.title }}</a> <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                <ul class="submenu">
+                  {% for offer in program_offers %}
+                    <li><a href="{% url 'program_offer_detail' offer.pk %}">{{ offer.title }}</a></li>
+                  {% endfor %}
+                </ul>
+              </li>
+
+              {% elif item.title == "प्रकाशन" %}
+              <li class="nav-item dropdown">
+                <a href="#">{{ item.title }} </a><span class="material-symbols-outlined">keyboard_arrow_down</span>
+                <ul class="submenu">
+                  <li>
+                    <a href="{{ report_page.url }}">वार्षिक प्रतिवेदन</a>
+                  </li>
+                </ul>
+              </li>
+
+              {% elif item.title == "✸" %}
+              <li class="nav-item dropdown">
+                <a href="#">{{ item.title }}</a> <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                <ul class="submenu">
+                  {% for value, label in choice_types %}
+                    <li>
+                      <a href="/choices/?type={{ value }}">{{ label }}</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </li>
+
+              {% else %}
+              <li class="about">
+                <a href="{{ item.get_url }}"> {{ item.title }}</a>
+              </li>
+              {% endif %}
+
+            {% endif %}
+          {% endfor %}
+
+          <!-- Search icon -->
+          <li class="nav-item">
+            <span class="material-symbols-outlined" id="open-search" style="cursor:pointer;">search</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Header image with overlay -->
+  <div class="header-lagre-img">
+    <img src="{% static 'img/main2.jpg' %}" alt="">
+    <div class="overlay-content">
+      <h1 class="overlay-heading">{{ company_info.company_name }} संस्था लिमिटेड.</h1><br>
+      <h4 class="overlay-subheading">{{ company_info.about }}</h4><br><br><br>
+      <a href="{% pageurl contact_page %}">
+        <button class="b1">सम्पर्कमा रहनुहोस्</button>
+      </a>
+    </div>
+  </div>
+
+
+</header>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $(document).ready(function () {
+    $(".nav-menu li a").on("click", function () {
+      let text = $(this).text().trim();
+      // Save clicked text in localStorage
+      localStorage.setItem("overlayHeading2Text", text);
+      // Let the link navigate normally (don't prevent default)
+    });
+  });
+</script>
+<script>
+  const navBar = document.getElementById('navBar');
+  let lastScrollTop = 0;
+
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+    if (scrollTop <= 0) {
+      // At top of page: remove fixed, nav in normal place
+      navBar.classList.remove('fixed');
+    } else if (scrollTop < lastScrollTop) {
+      // Scrolling up: fix the nav at top
+      navBar.classList.add('fixed');
+    } else {
+      // Scrolling down: remove fixed so nav scrolls away naturally
+      navBar.classList.remove('fixed');
+    }
+
+    lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+  });
+</script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'ne',
+      includedLanguages: 'en,ne',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+    }, 'google_translate_element');
+  }
+
+  function setCookie(name, value, days) {
+    var expires = "";
+    if (days) {
+      var date = new Date();
+      date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+      expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + (value || "") + expires + "; path=/";
+  }
+
+  function switchToLang(lang) {
+    var source = 'ne';
+    var target = (lang === 'en') ? 'en' : 'ne';
+
+    // Set cookie to force Google Translate language
+    setCookie('googtrans', '/' + source + '/' + target, 1);
+    setCookie('googtrans', '/' + source + '/' + target, 1, 'translate.google.com');
+    setCookie('googtrans', '/' + source + '/' + target, 1, '.translate.google.com');
+
+    // Reload to apply translation
+    window.location.reload();
+  }
+
+  $(document).ready(function () {
+    $('#btn-english').on('click', function (e) {
+      e.preventDefault();
+      switchToLang('en');
+    });
+
+    $('#btn-nepali').on('click', function (e) {
+      e.preventDefault();
+      switchToLang('ne');
+    });
+  });
+</script>
+
+<!-- Google Translate script -->
+<script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>

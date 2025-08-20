@@ -1,0 +1,106 @@
+{% extends "base2.html" %}
+
+{% block content %}
+  
+  {% if page.subtitle %}
+  {% endif %}
+
+  <!-- Box container with blue title background -->
+  <div class="container my-4">
+    <div class="card shadow-sm">
+      <!-- Box title with blue background -->
+      <div class="card-header bg-primary text-white">
+        <h2 class="mb-0 text-center">Nepali Date Conversion</h2>
+      </div>
+
+      <!-- Box body for forms and results -->
+      <div class="card-body">
+        <div class="row g-4">
+          <!-- BS to AD Conversion Form -->
+          <div class="col-md-6">
+            <div class="form-card p-4 border rounded shadow-sm">
+              <h3>BS ➝ AD</h3>
+              <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label for="year" class="form-label">{{ bs_form.year.label }}</label>
+                  {{ bs_form.year }}
+                </div>
+                <div class="mb-3">
+                  <label for="month" class="form-label">{{ bs_form.month.label }}</label>
+                  {{ bs_form.month }}
+                </div>
+                <div class="mb-3">
+                  <label for="day" class="form-label">{{ bs_form.day.label }}</label>
+                  {{ bs_form.day }}
+                </div>
+                <button type="submit" name="bs2ad_submit" class="btn btn-primary">Convert</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- AD to BS Conversion Form -->
+          <div class="col-md-6">
+            <div class="form-card p-4 border rounded shadow-sm">
+              <h3>AD ➝ BS</h3>
+              <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label for="year" class="form-label">{{ ad_form.year.label }}</label>
+                  {{ ad_form.year }}
+                </div>
+                <div class="mb-3">
+                  <label for="month" class="form-label">{{ ad_form.month.label }}</label>
+                  {{ ad_form.month }}
+                </div>
+                <div class="mb-3">
+                  <label for="day" class="form-label">{{ ad_form.day.label }}</label>
+                  {{ ad_form.day }}
+                </div>
+                <button type="submit" name="ad2bs_submit" class="btn btn-primary">Convert</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row g-4 mt-4">
+          {% if bs2ad_result %}
+            <div class="col-12">
+              <div class="result-box p-4 border rounded shadow-sm">
+                <h4>Converted AD Date:</h4>
+                {% if bs2ad_result == "Invalid BS date" %}
+                  <p style="color: red;">Invalid BS date</p>
+                {% else %}
+                  <table class="table">
+                    <tr><th>Year</th><td>{{ bs2ad_result.year }}</td></tr>
+                    <tr><th>Month</th><td>{{ bs2ad_result.month }}</td></tr>
+                    <tr><th>Day</th><td>{{ bs2ad_result.day }}</td></tr>
+                  </table>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% if ad2bs_result %}
+            <div class="col-12">
+              <div class="result-box p-4 border rounded shadow-sm">
+                <h4>Converted BS Date:</h4>
+                {% if ad2bs_result == "Invalid AD date" %}
+                  <p style="color: red;">Invalid AD date</p>
+                {% else %}
+                  <table class="table">
+                    <tr><th>Year</th><td>{{ ad2bs_result.year }}</td></tr>
+                    <tr><th>Month</th><td>{{ ad2bs_result.month }}</td></tr>
+                    <tr><th>Day</th><td>{{ ad2bs_result.day }}</td></tr>
+                  </table>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

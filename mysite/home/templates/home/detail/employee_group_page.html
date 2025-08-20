@@ -1,0 +1,105 @@
+{% extends "base2.html" %}
+
+{% load static %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block title %}
+{% if choice_type_label and choice_type_label != "All" %}
+{{ choice_type_label }} – Himalayan Co-operative Society Ltd
+{% else %}
+{{ page.title }} – Himalayan Co-operative Society Ltd
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  {% if selected_group %}
+    {% if selected_group.name == "सञ्चालक समिति" %}
+    <!-- President's Card -->
+    <div class="row justify-content-center mb-4">
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card shadow-lg rounded-4 border-0 text-center">
+          <div class="card-body p-4">
+            {% if company_info.president_image %}
+              {% image company_info.president_image fill-250x280 class="card-img-top rounded-top-4" alt="President Image" %}
+            {% else %}
+              <img src="{% static 'img/d1.png' %}" class="card-img-top rounded-top-4" alt="Default President Photo"
+                style="width: 250px; height: 280px; object-fit: cover; display: block; margin: 0 auto;">
+            {% endif %}
+            <h5 class="card-title mt-3 text-primary">{{ company_info.president_name }}</h5>
+            <p class="card-text text-muted">{{ company_info.president_position }}</p>
+            <p class="card-text">{{ company_info.president_address }}</p>
+            <p class="card-text"><strong>{{ company_info.president_ph_no }}</strong> </p>
+            <p class="card-text"><strong></strong> <a href="mailto:{{ company_info.president_email }}">{{ company_info.president_email }}</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if selected_group.name == "कर्मचारी समूह" %}
+    <!-- Manager's Card (ब्यवस्थापक) -->
+    <div class="row justify-content-center mb-4">
+      {% with manager_displayed=false %}
+      {% for employee in employees %}
+        {% if employee.position == "ब्यवस्थापक" and not manager_displayed %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+          <div class="card shadow-sm rounded-4 border-0 text-center h-100">
+            <div class="card-body p-4">
+              {% if employee.image %}
+                {% image employee.image fill-250x280 class="card-img-top rounded-top-4" alt=employee.name %}
+              {% else %}
+                <img src="{% static 'img/d1.png' %}" class="card-img-top rounded-top-4" alt="Default Manager Photo"
+                  style="width: 250px; height: 280px; object-fit: cover; display: block; margin: 0 auto;">
+              {% endif %}
+              <h5 class="card-title mt-3 text-primary">{{ employee.name }}</h5>
+              <p class="card-text text-muted">{{ employee.position }}</p>
+              <p class="card-text">{{ employee.address }}</p>
+              <p class="card-text"><strong>{{ employee.ph_no }}</strong></p>
+              <p class="card-text"><a href="mailto:{{ employee.email_addresses.first.email }}">{{ employee.email_addresses.first.email }}</a></p>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      {% endfor %}
+      {% endwith %}
+    </div>
+    {% endif %}
+
+    <!-- Employee Cards -->
+    <div class="row g-4 justify-content-center">
+      {% for employee in employees %}
+      {% if employee.position != "ब्यवस्थापक" %}
+      <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="card shadow-sm rounded-4 h-100 border-0 hover-shadow transition text-center">
+          {% if employee.image %}
+            {% image employee.image fill-250x280 class="card-img-top rounded-top-4" alt=employee.name %}
+          {% else %}
+            <img src="{% static 'img/d1.png' %}" class="card-img-top rounded-top-4" alt="Default photo"
+              style="width: 250px; height: 280px; object-fit: cover; display: block; margin: 0 auto;">
+          {% endif %}
+          <div class="card-body px-3 py-4">
+            <h6 class="card-title text-dark fw-semibold mb-2">{{ employee.name }}</h6>
+            <p class="text-muted fst-italic mb-2 small">{{ employee.position }}</p>
+            <p class="text-secondary mb-1 small">
+              <i class="bi bi-geo-alt-fill me-1"></i>{{ employee.address }}
+            </p>
+            <p class="text-secondary small">
+              <i class="bi bi-telephone-fill me-1"></i>{{ employee.ph_no }}
+            </p>
+            <ul class="list-unstyled">
+              {% for email in employee.email_addresses.all %}
+              <li>{{ email.email }}</li>
+              {% empty %}
+              <li>No email available</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

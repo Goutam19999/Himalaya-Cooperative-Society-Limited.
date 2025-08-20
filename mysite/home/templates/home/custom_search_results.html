@@ -1,0 +1,65 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<div class="container my-5">
+  <h2 class="mb-4">Search Results for "{{ query }}"</h2>
+
+  {% if news_results %}
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+      {% for n in news_results %}
+        <div class="col">
+          <div class="card h-100 custom-card">
+            <a href="{% url 'news_detail' slug=n.slug %}" class="no-style">
+              <div class="card-body">
+                <h3 class="card-title">{{ n.title }}</h3>
+                <p class="card-text">{{ n.post_date }}</p>
+              </div>
+              {% if n.main_image %}
+                <div class="p-2">{% image n.main_image fill-210x130 class="img-fluid rounded w-100" %}</div>
+              {% endif %}
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if notification_results %}
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+      {% for notif in notification_results %}
+        <div class="col">
+          <div class="card h-100 custom-card">
+            <a href="{% url 'notification_detail' pk=notif.pk %}" class="no-style">
+              <div class="card-body">
+                <h3 class="card-title">{{ notif.title }}</h3>
+                <p class="card-text">{{ notif.date }}</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if choice_results %}
+    <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+      {% for program in choice_results %}
+        <div class="col">
+          <div class="card h-100 custom-card">
+            <a href="{% url 'program_offer_detail' pk=program.pk %}" class="no-style">
+              <div class="card-body">
+                <h3 class="card-title">{{ program.title }}</h3>
+              </div>
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if not news_results and not notification_results and not choice_results %}
+    <p class="text-danger">No results found for "{{ query }}".</p>
+  {% endif %}
+</div>
+{% endblock %}

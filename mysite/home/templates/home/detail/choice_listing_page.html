@@ -1,0 +1,63 @@
+{% extends 'base2.html' %}
+{% load wagtailcore_tags wagtailimages_tags %}
+{% block title %}
+  {% if choice_type_label and choice_type_label != "All" %}
+    {{ choice_type_label }} – Himalayan Co-operative Society Ltd
+  {% else %}
+    {{ page.title }} – Himalayan Co-operative Society Ltd
+  {% endif %}
+{% endblock %}
+{% block content %}
+  <style>
+  .custom-card {
+    background-color: #cff5da;
+    border: none; /* Removed the border */
+    padding: 1.5rem; /* Added padding */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .custom-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .custom-card .card-body h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2e7d32;
+  }
+
+  .custom-card .card-text {
+    color: #1b5e20;
+    font-size: 0.95rem;
+  }
+
+  .custom-card .card-footer {
+    background-color: #eafbe9;
+    font-size: 0.8rem;
+  }
+  </style>
+  <div class="container my-4">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% for choice in choices %}
+        <div class="col">
+          <div class="card h-100 custom-card">
+            <div class="card-body">
+              <b>
+                <a style="text-decoration: none;color: inherit;" href="{% pageurl page %}detail/{{ choice.pk }}/"><h2 class="card-title">
+                  {% if choice_type == "tribute" %}श्रद्धाञ्जली ।{% endif %}
+                  {{ choice.title }}
+                </h2></a>
+              </b>
+              <p class="card-text">{{ choice.date }}</p>
+            </div>
+            {% if choice_type_label == "श्रद्धाञ्जली" and choice.image %}
+              {% image choice.image fill-500x300 class="img-fluid rounded shadow" %}
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

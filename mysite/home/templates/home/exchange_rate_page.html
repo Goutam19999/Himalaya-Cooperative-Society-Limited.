@@ -1,0 +1,53 @@
+{% extends "base2.html" %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 40px auto; font-family: Arial, sans-serif; font-size: 13px;">
+
+  {% if forex_rates %}
+  <table border="1" cellpadding="6" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+
+    <thead style="background-color: #1ebd68;">
+      <tr>
+        <th colspan="5" style="text-align: center; color: white; font-size: 15px; padding: 2px;">
+          Nepal Exchange Rates <br>
+          <small style="font-weight: normal; color: white;">{{ rates_date }}</small>
+        </th>
+      </tr>
+      <tr style="background-color: #fcfbfb;">
+        <th style="text-align: center; width: 40px;"></th>
+        <th style="text-align: left;">Currency</th>
+        <th style="text-align: center; width: 50px;">Unit</th>
+        <th style="text-align: right; width: 85px; padding-right: 6px;">Buying</th>
+        <th style="text-align: right; width: 85px; padding-right: 6px;">Selling</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for rate in forex_rates %}
+      <tr>
+        <td style="text-align: center;">
+          {% if rate.flag_url %}
+            <img src="{{ rate.flag_url }}" alt="{{ rate.currency }}" style="width: 26px; height: auto;" />
+          {% else %}
+            ❓
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'currency_detail' rate.currency %}" style="text-decoration: none; color: #000;">
+            {{ rate.currency_name }}
+          </a>
+        </td>
+        <td style="text-align: center;">{{ rate.unit }}</td>
+        <td style="text-align: right; padding-right: 6px;">{{ rate.buy }}</td>
+        <td style="text-align: right; padding-right: 6px;">{{ rate.sell }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+
+  </table>
+  {% else %}
+  <p style="color: red; text-align: center;">No exchange rate data available right now. Please try again later.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% load wagtailcore_tags %}
+
+{% block body_class %}template-homepage{% endblock %}
+
+{% block content %}
+    {{ page.body|richtext }}   
+  {% include 'home/home.html' %}
+  {% include 'home/company_details.html' %}
+  {% include 'home/operation/news_and_notification.html' %}
+  {% include 'home/operation/service_payment.html' %}
+  {% include 'home/operation/program.html' %}
+{% endblock %}

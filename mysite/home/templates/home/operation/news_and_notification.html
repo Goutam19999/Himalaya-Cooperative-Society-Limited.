@@ -1,0 +1,81 @@
+{% load wagtailimages_tags %}
+{% load static %}
+<style>
+  a.no-style {
+  text-decoration: none;
+  color: inherit;
+}
+</style>
+<div style="width: 100%; background-color: #f9f9f9; padding: 40px 0px;">
+  <div class="container">
+    <!-- Section with full-width border -->
+    <div class="p-3" style="border-bottom: 2px dotted #ccc;">
+      <!-- Section Title -->
+      <div class="col-12 text-start mb-3">
+        <h2 style="color: #077502; margin: 0;">समाचार र गतिबिधि</h2>
+      </div>
+    </div>
+    <div class="row g-4" style="padding-top: 40px;padding-bottom: 40px;">
+{% for news in news_list|slice:":3" %}
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+      {% if news.images.first.image %}
+        <div class="p-4">
+          <div class="rounded overflow-hidden" style="border-radius: 5px;">
+            {% image news.images.first.image fill-400x250 class="img-fluid w-100" %}
+          </div>
+        </div>
+      {% endif %}
+      <div class="card-body bg-white p-4">
+        <!-- Link to the news detail page using the slug -->
+        <a href="{% url 'news_detail' slug=news.slug %}" class="no-style">
+          <h4 class="card-title text-dark fw-bold mb-2">{{ news.title }}</h4>
+        </a>
+        <p class="card-text text-muted mb-0">
+          <small>{{ news.post_date }}</small>
+        </p>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+
+    </div>
+  </div>
+  <!-- notifications start -->
+  <div class="container">
+    <div class="p-3" style="border-bottom: 2px dotted #ccc;">
+      <!-- Section Title -->
+      <div class="col-12 text-start mb-3">
+        <h2 style="color: #077502; margin: 0;">सूचनाहरु</h2>
+      </div>
+    </div>
+    <div class="row g-4" style="padding-top: 40px;">
+      {% for n in notifications|slice:":3" %}
+        <div class="col-md-4">
+          <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+            {% if n.image %}
+              <div class="p-4">
+                <div class="rounded overflow-hidden" style="border-radius: 5px;">
+                  {% image n.image fill-210x130 class="img-fluid w-100" %}
+                </div>
+              </div>
+            {% endif %}
+         <div class="card-body bg-white p-4">
+  <a href="{% url 'notification_detail' pk=n.id %}" class="no-style">
+    <h4 class="card-title text-dark fw-bold mb-2">{{ n.title }}</h4>
+  </a>
+  <p class="card-text text-muted mb-0">
+    <small>{{ n.date }}</small>
+  </p>
+</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+
+</div>
+<div style="padding-top: 40px;  text-align: center;">
+  <img src="{% static 'img/logo2.jpg' %}" style="width: 80%;" alt="">
+</div>

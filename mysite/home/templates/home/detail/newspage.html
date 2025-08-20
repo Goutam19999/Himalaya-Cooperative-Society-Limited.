@@ -1,0 +1,319 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<style>
+  /* Remove border and shadow from news detail and images */
+  .news-detail h1 {
+    font-weight: 700;
+    font-size: 2.75rem;
+    margin-bottom: 0.5rem;
+    color: #222;
+    border-bottom: none;
+    padding-bottom: 0.3rem;
+  }
+  .news-detail em {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+  .news-body {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #444;
+    margin-bottom: 2rem;
+  }
+  .news-images img {
+    border-radius: 0.5rem;
+    box-shadow: none;
+    transition: transform 0.3s ease;
+  }
+  .news-images img:hover {
+    transform: scale(1.03);
+  }
+
+  /* Keep search and newly published boxes styled */
+  .search-box {
+    font-weight: 600;
+    font-size: 1.1rem;
+    background-color: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .search-box input.form-control {
+    border-radius: 0.375rem 0 0 0.375rem;
+    border-color: #ced4da;
+    box-shadow: none !important;
+  }
+  .search-box button.btn-primary {
+    border-radius: 0 0.375rem 0.375rem 0;
+    box-shadow: none !important;
+  }
+
+  .newly-published {
+    font-weight: 600;
+    font-size: 1.1rem;
+    background-color: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    padding: 1rem 1.5rem;
+  }
+  .newly-published h3 {
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #26873d; /* green */
+    border: none;
+  }
+  .newly-published ul li {
+    margin-bottom: 1rem;
+  }
+  .newly-published ul li h5 a {
+    color: #38d25c; /* green */
+    font-weight: 700;
+    transition: color 0.2s ease;
+    text-decoration: none;
+  }
+  .newly-published ul li h5 a:hover {
+    color: #23903c; /* darker green */
+    text-decoration: underline;
+  }
+
+  /* Remove shadow and border from news detail wrapper */
+  .news-detail {
+    background-color: transparent !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Responsive spacing */
+  @media (max-width: 767.98px) {
+    .news-detail h1 {
+      font-size: 2rem;
+    }
+  }
+  .social-icons-container {
+    display: flex;
+    border: 1px solid #ccc; /* Outer border around whole container */
+    border-radius: 30px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 600px; /* Optional max width */
+  }
+  .social-icon {
+    flex: 1; /* Equal width */
+    text-align: center;
+    padding: 12px 0;
+    color: white;
+    cursor: pointer;
+    border-right: 1px solid #ccc; /* Divider between icons */
+    font-size: 1.5rem;
+    transition: transform 0.2s ease;
+  }
+  .social-icon:last-child {
+    border-right: none; /* No border on last */
+  }
+  .social-icon:hover {
+    transform: scale(1.1);
+  }
+
+  /* Background colors */
+  .facebook { background: #3b5998; }
+  .whatsapp { background: #25D366; }
+  .twitter { background: #1DA1F2; }
+  .pinterest { background: #BD081C; }
+  .linkedin { background: #0077B5; }
+  .reddit { background: #FF4500; }
+
+  .sharing-container {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem; /* space between text and icons */
+    margin-top: 2.5rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .sharing-container h5 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #28a745; /* a fresh green */
+    user-select: none;
+    white-space: nowrap;
+  }
+
+</style>
+
+<div class="container py-5" style="background-color:#f7f7f7;">
+  <div class="row g-4">
+    <!-- Left column: 2/3 width -->
+    <div class="col-md-8">
+<article class="news-detail">
+  {% if news.slug %}
+    <!-- This is a News object -->
+    <h5><em>{{ news.post_date }}</em></h5>
+    <div class="news-body">
+      {{ news.body|richtext }}
+    </div>
+
+    {% if news.images.exists %}
+      <div class="news-images mt-4 d-flex flex-column gap-3">
+        {% for image_relation in news.images.all %}
+          {% image image_relation.image fill-800x600 class="img-fluid" %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  {% else %}
+    <!-- This is a Notification object -->
+    <h5><em>{{ notification.date }}</em></h5>
+    <div class="news-body">
+      {% if notification.detail_image %}
+        <div class="mb-3">
+          {% image notification.detail_image fill-800x600 class="img-fluid" %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</article>
+
+
+      <div style="display: flex; flex-direction: row; margin-top: 30px;">
+      <b><h5 style="margin-top: 12px; margin-right: 8px;">Sharing Is Caring:</h5></b>
+      <div class="social-icons-container">
+  <div class="social-icon facebook" title="Facebook">
+    <i class="fab fa-facebook-f"></i>
+  </div>
+  <div class="social-icon whatsapp" title="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </div>
+  <div class="social-icon twitter" title="Twitter">
+    <i class="fab fa-twitter"></i>
+  </div>
+  <div class="social-icon pinterest" title="Pinterest">
+    <i class="fab fa-pinterest-p"></i>
+  </div>
+  <div class="social-icon linkedin" title="LinkedIn">
+    <i class="fab fa-linkedin-in"></i>
+  </div>
+  <div class="social-icon reddit" title="Reddit">
+    <i class="fab fa-reddit-alien"></i>
+  </div>
+</div>
+</div>
+<div class="mt-5">
+  <h4>Leave a Comment</h4>
+  <form method="post" action="">
+    {% csrf_token %}
+    <div class="mb-3">
+      <textarea id="id_comment" name="comment" rows="4" class="form-control" required></textarea>
+    </div>
+    <div class="mb-3">
+      <input type="text" id="id_name" name="name" placeholder="Name*" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <input type="email" id="id_email" name="email" placeholder="Email*" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <input type="website" id="id_website" name="website" placeholder="Website" class="form-control" required>
+    </div>
+    <div class="form-check mb-3">
+  <input type="checkbox" class="form-check-input" id="save-info" />
+  <label class="form-check-label" for="save-info">
+    Save my name and email in this browser for the next time I comment.
+  </label>
+</div>
+    <button type="submit" class="btn btn-primary">Post Comment</button>
+  </form>
+</div>
+
+    </div>
+
+    <!-- Right column: 1/3 width -->
+    <div class="col-md-4">
+      <!-- Search box -->
+      
+<div class="search-box">
+  <h4 style="font-weight:700; color:#303431; margin-bottom:1.5rem;">Search</h4>
+  <form id="open-search" method="get" action="{% url 'custom_search' %}">
+    <div class="input-group">
+      <input type="text" id="search-input" name="query" class="form-control" placeholder="Search..." value="{{ query }}">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+</div>
+
+<!-- Where results will appear -->
+<div id="search-results" class="mt-4"></div>
+
+<!-- jQuery (required) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+      <!-- Newly published -->
+<div class="newly-published">
+  <h3>नयाँ प्रकाशित</h3>
+  <ul class="list-unstyled mb-0">
+    {% for item in newly_published %}
+      <li>
+        <h5>
+          {% if item.slug %}
+            <a href="{% url 'news_detail' slug=item.slug %}">{{ item.title }}</a>
+          {% else %}
+            <a href="{% url 'notification_detail' pk=item.id %}">{{ item.title }}</a>
+          {% endif %}
+        </h5>
+      </li>
+    {% empty %}
+      <li>No recent news available.</li>
+    {% endfor %}
+  </ul>
+</div>
+
+    </div>
+  </div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const nameInput = document.getElementById('id_name');
+    const emailInput = document.getElementById('id_email');
+    const saveInfoCheckbox = document.getElementById('save-info');
+
+    // On page load, populate fields if saved in localStorage
+    if (localStorage.getItem('commentName')) {
+      nameInput.value = localStorage.getItem('commentName');
+      saveInfoCheckbox.checked = true;
+    }
+    if (localStorage.getItem('commentEmail')) {
+      emailInput.value = localStorage.getItem('commentEmail');
+      saveInfoCheckbox.checked = true;
+    }
+
+    // On form submit or checkbox change, save or clear data
+    saveInfoCheckbox.addEventListener('change', function () {
+      if (!this.checked) {
+        localStorage.removeItem('commentName');
+        localStorage.removeItem('commentEmail');
+      }
+    });
+
+    // When the form is submitted, save data if checkbox is checked
+    document.querySelector('form').addEventListener('submit', function () {
+      if (saveInfoCheckbox.checked) {
+        localStorage.setItem('commentName', nameInput.value);
+        localStorage.setItem('commentEmail', emailInput.value);
+      } else {
+        localStorage.removeItem('commentName');
+        localStorage.removeItem('commentEmail');
+      }
+    });
+  });
+</script>
+
+<link
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+  rel="stylesheet"
+/>
+{% endblock %}

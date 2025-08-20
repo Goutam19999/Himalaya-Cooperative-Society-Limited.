@@ -1,0 +1,46 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="text-center mb-5">
+    <span class="{{ service.google_font_icon }}" style="font-size: 72px; color: #44a500;"></span>
+    <h1 class="fw-bold mt-3">{{ service.title }}</h1>
+  </div>
+
+  {% if service.children.exists %}
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered align-middle shadow-sm rounded overflow-hidden">
+        <thead class="table-success text-center">
+          <tr>
+            <th style="width: 60%;">सेवाको शीर्षक</th>
+            <th style="width: 40%;">विवरण (PDF)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for child in service.children.all %}
+            <tr>
+              <td class="fw-semibold" style="font-size: 1.1rem;">{{ child.title }}</td>
+              <td class="text-center">
+                {% if child.pdf_file %}
+                  <a href="{{ child.pdf_file.url }}" 
+                     class="btn btn-outline-success btn-sm px-4 py-2 rounded-pill"
+                     target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-file-earmark-pdf-fill me-2"></i> Details
+                  </a>
+                {% else %}
+                  <span class="text-muted">फाइल उपलब्ध छैन</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-warning text-center" role="alert">
+      हाल कुनै सेवाहरू उपलब्ध छैनन्।
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

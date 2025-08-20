@@ -1,0 +1,68 @@
+{% load wagtailimages_tags %}
+{% load wagtailcore_tags %}
+
+{% if company_info %}
+  <div style="padding-top: 70px; padding-bottom: 40px; background-color: #f8f8f8;">
+    <div class="container welcome-section">
+      {% if welcome_message %}
+        <div class="row align-items-start g-4">
+          <!-- Left Text Column -->
+          <div class="col-md-6 d-flex flex-column justify-content-start text-start">
+            <div class="heading-with-icon d-flex align-items-center mb-3">
+              <span class="material-symbols-outlined me-2" style="color: #077502;">location_on</span>
+              <h3 class="mb-0"><b>{{ welcome_message.title }}</b></h3>
+            </div>
+            <div class="message-content" style="text-align: justify; font-size: 1.3rem;">
+              {{ welcome_message.message|richtext|truncatewords_html:110 }}
+              <a href="{% url 'message_detail' welcome_message.pk %}">
+                <button>पूरा पढ्नुहाेस्</button>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Image Column -->
+          <div class="col-md-6 d-flex justify-content-center align-items-start">
+            {% if welcome_message.image %}
+              <div class="welcome-image-wrapper">
+                {% image welcome_message.image fill-750x850 class="img-fluid rounded shadow" %}
+                <div class="image-overlay"></div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Second Section -->
+    <div class="container welcome-section" style="padding-top: 70px;">
+      {% if official_message %}
+        <div class="row align-items-start g-4">
+          <!-- Left Image Column -->
+          <div class="col-md-6 d-flex justify-content-center align-items-start">
+            {% if official_message.image %}
+              <div class="welcome-image-wrapper" style="width: 90%; text-align: center;">
+                {% image official_message.image fill-750x850 class="img-fluid rounded shadow" style="width: 100%;" %}
+                <div class="image-overlay"></div>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Right Text Column -->
+          <div class="col-md-6 d-flex flex-column justify-content-start text-start">
+            <div class="heading-with-icon d-flex align-items-center mb-3">
+              <span class="material-symbols-outlined me-2" style="color: #077502;">account_circle</span>
+              <h3 class="mb-0"><b>{{ official_message.title }}</b></h3>
+            </div>
+            <div class="message-content" style="text-align: justify; font-size: 1.1rem;">
+              {{ official_message.message|richtext|truncatewords_html:220  }}
+            </div>
+            <div class="mt-3">
+              <h4 style="color: #077502;">{{ official_message.name }}</h4>
+              <h6 style="color: #077502;">{{ official_message.post }}</h6>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

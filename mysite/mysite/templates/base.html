@@ -1,0 +1,220 @@
+{% load static wagtailcore_tags wagtailuserbar %}
+<!DOCTYPE html>
+<html lang="zxx">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+   <link rel="icon" type="image/png" href="{% static 'img/min-logo.jpeg' %}">
+    <title>
+        {% block title %}
+            {% if page.seo_title %}
+                {{ page.seo_title }}
+            {% else %}
+                {{ page.title }}
+            {% endif %}
+        {% endblock %}
+        {% block title_suffix %}
+            {% wagtail_site as current_site %}
+            {% if current_site and current_site.site_name %}- {{ current_site.site_name }}{% endif %}
+            {% if company_info %}- {{ company_info.company_name }} Society Limited.{% endif %}
+        {% endblock %}
+    </title>
+
+
+    {% if page.search_description %}
+        <meta name="description" content="{{ page.search_description }}">
+    {% else %}
+        <meta name="description" content="">
+    {% endif %}
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="{% static 'site.webmanifest' %}">
+    <link rel="stylesheet" href="{% static 'css/myproject.css' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .wrapper {
+            flex: 1;
+        }
+
+        /* Back to Top Button Styles */
+        #backToTopBtn {
+            position: fixed;
+            bottom: 100px;
+            right: 40px; /* Button on the left side */
+            z-index: 999;
+            display: none;
+            background: linear-gradient(135deg, #44a500, #077502);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #backToTopBtn:hover {
+            background: linear-gradient(135deg, #077502, #44a500);
+            transform: scale(1.1);
+        }
+
+        .material-symbols-outlined {
+            font-size: 32px;
+        }
+        .search-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.search-box {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  position: relative;
+}
+
+.search-box input[type="text"] {
+  width: 80%;
+  padding: 10px;
+  font-size: 1rem;
+  margin-right: 10px;
+}
+
+.search-box button {
+  padding: 10px 16px;
+  font-size: 1rem;
+}
+
+.close-btn {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 24px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+    
+    <div class="wrapper">
+        {% include "home/header.html" %}
+        {% block content %}{% endblock %}
+    </div>
+
+    {% include "home/footer.html" %}
+
+    <!-- Back to Top Button -->
+    <button id="backToTopBtn" title="Go to top">
+        <span class="material-symbols-outlined">arrow_upward</span>
+    </button>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script type="text/javascript" src="{% static 'js/myproject.js' %}"></script>
+    <script>
+        const backToTopBtn = document.getElementById("backToTopBtn");
+
+        // Show button after scrolling 150px
+        window.addEventListener("scroll", () => {
+            if (window.scrollY > 150) {
+                backToTopBtn.style.display = "flex";
+            } else {
+                backToTopBtn.style.display = "none";
+            }
+        });
+
+        // Scroll to top smoothly
+        backToTopBtn.addEventListener("click", () => {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+    </script>
+ 
+<!-- Search Modal -->
+<div id="search-modal" class="search-modal">
+  <div class="search-box" id="search-box">
+    <form method="GET" action="{% url 'custom_search' %}">
+      <input type="text" name="query" placeholder="Search..." required style="width:80%; padding:10px; font-size:1rem;">
+      <button type="submit" style="background:none; border:none; padding:0; cursor:pointer;">
+        <span class="material-symbols-outlined" style="font-size:28px; vertical-align:middle;">search</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const openSearch = document.getElementById('open-search');
+    const closeSearch = document.getElementById('close-search'); // Optional
+    const modal = document.getElementById('search-modal');
+    const searchBox = document.getElementById('search-box');
+
+    if (openSearch && modal) {
+      openSearch.addEventListener('click', function () {
+        modal.style.display = 'flex';
+      });
+    }
+
+    // Close button (optional)
+    if (closeSearch && modal) {
+      closeSearch.addEventListener('click', function () {
+        modal.style.display = 'none';
+      });
+    }
+
+    // Click outside the search box to close modal
+    window.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+
+    // Press Escape key to close modal
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && modal.style.display === 'flex') {
+        modal.style.display = 'none';
+      }
+    });
+  });
+</script>
+
+
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

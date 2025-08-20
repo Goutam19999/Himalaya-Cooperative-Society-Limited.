@@ -1,0 +1,45 @@
+{% extends 'base2.html' %}
+{% load wagtailcore_tags wagtailimages_tags %}
+{% block content %}
+
+<div class="container my-5">
+  <div class="row justify-content-center">
+    {% if president %}
+      <div class="col-12 col-sm-6 col-md-3">
+        <div class="card text-center shadow">
+          <div class="card-body">
+            {% if president.image %}
+              {% image president.image fill-200x250 class="mb-2" %}
+            {% endif %}
+            <h6 class="card-title"><b>{{ president.name }}</b></h6>
+            <h6 class="card-text">{{ president.position }}</h6>
+            <h6>{{ president.address }}</h6>
+            <h6>{{ president.ph_no }}</h6>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+
+<div class="container my-5">
+  <div class="row text-center">
+    {% for emp in president %}
+      <div class="col-12 col-sm-6 col-md-3 mb-4">
+        <div class="card shadow h-100 text-center">
+          <div class="card-body">
+            {% if emp.image %}
+              {% image emp.image fill-200x250 class="mb-2" %}
+            {% endif %}
+            <h6 class="card-title"><b>{{ emp.name }}</b></h6>
+            <h6 class="card-text">{{ emp.position }}</h6>
+            <h6>{{ emp.address }}</h6>
+            <h6>{{ emp.ph_no }}</h6>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

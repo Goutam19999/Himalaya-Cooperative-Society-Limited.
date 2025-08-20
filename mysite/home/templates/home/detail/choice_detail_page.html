@@ -1,0 +1,238 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block content %}
+<style>
+  .choice-detail h1 {
+    font-weight: 700;
+    font-size: 2.75rem;
+    color: #222;
+    margin-bottom: 0.5rem;
+  }
+  .choice-detail em {
+    font-size: 0.9rem;
+    color: #6c757d;
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+  .choice-body {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #444;
+    margin-bottom: 2rem;
+  }
+  .choice-image img {
+    border-radius: 0.5rem;
+    width: 100%;
+    max-width: 800px;
+    height: auto;
+    transition: transform 0.3s ease;
+  }
+  .choice-image img:hover {
+    transform: scale(1.03);
+  }
+
+  .search-box, .newly-published {
+    background-color: #fff;
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .search-box h4, .newly-published h3 {
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .newly-published ul li {
+    margin-bottom: 1rem;
+  }
+  .newly-published ul li h5 a {
+    color: #38d25c;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .newly-published ul li h5 a:hover {
+    color: #23903c;
+  }
+
+  .social-icons-container {
+    display: flex;
+    border: 1px solid #ccc;
+    border-radius: 30px;
+    overflow: hidden;
+    max-width: 600px;
+    width: 100%;
+  }
+  .social-icon {
+    flex: 1;
+    text-align: center;
+    padding: 12px 0;
+    color: white;
+    cursor: pointer;
+    border-right: 1px solid #ccc;
+    font-size: 1.5rem;
+    transition: transform 0.2s;
+  }
+  .social-icon:last-child {
+    border-right: none;
+  }
+  .social-icon:hover {
+    transform: scale(1.1);
+  }
+  .facebook { background: #3b5998; }
+  .whatsapp { background: #25D366; }
+  .twitter { background: #1DA1F2; }
+  .pinterest { background: #BD081C; }
+  .linkedin { background: #0077B5; }
+  .reddit { background: #FF4500; }
+
+  .sharing-container {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+    font-family: 'Segoe UI', Tahoma, Verdana, sans-serif;
+  }
+  .sharing-container h5 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #28a745;
+  }
+
+  /* Comments styling */
+  .comment-box {
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+  }
+
+  .comment-box strong {
+    font-weight: 600;
+    color: #222;
+  }
+
+  .comment-box small {
+    font-size: 0.85rem;
+    color: #666;
+  }
+
+  .comment-box p {
+    margin-top: 0.5rem;
+  }
+
+  form input, form textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+
+  form label {
+    font-weight: 600;
+    margin-top: 15px;
+    display: block;
+  }
+
+</style>
+
+<div class="container py-5" style="background-color:#f7f7f7;">
+  <div class="row g-4">
+    <!-- Main content -->
+    <div class="col-md-8">
+      <article class="choice-detail">
+        <h1>{{ choice.title }}</h1>
+        <em>{{ choice.date }}</em>
+        <div class="choice-body">
+          <p><strong>Type:</strong> {{ choice.get_type_display }}</p>
+        </div>
+        {% if choice.image %}
+        <div class="choice-image mb-4">
+          {% image choice.image fill-800x600 %}
+        </div>
+        {% endif %}
+      </article>
+
+      <!-- Social sharing -->
+      <div class="sharing-container">
+        <h5>Sharing Is Caring:</h5>
+        <div class="social-icons-container">
+          <div class="social-icon facebook" title="Facebook"><i class="fab fa-facebook-f"></i></div>
+          <div class="social-icon whatsapp" title="WhatsApp"><i class="fab fa-whatsapp"></i></div>
+          <div class="social-icon twitter" title="Twitter"><i class="fab fa-twitter"></i></div>
+          <div class="social-icon pinterest" title="Pinterest"><i class="fab fa-pinterest-p"></i></div>
+          <div class="social-icon linkedin" title="LinkedIn"><i class="fab fa-linkedin-in"></i></div>
+          <div class="social-icon reddit" title="Reddit"><i class="fab fa-reddit-alien"></i></div>
+        </div>
+      </div>
+
+      <!-- Comments Section -->
+      <hr class="my-5">
+      <h4 class="mb-4">Comments</h4>
+      {% for comment in comments %}
+        <div class="comment-box">
+          <strong>{{ comment.name }}</strong>
+          <small>on {{ comment.created_at|date:"F j, Y, g:i a" }}</small>
+          <p>{{ comment.comment }}</p>
+        </div>
+      {% empty %}
+        <p>No comments yet.</p>
+      {% endfor %}
+
+      <!-- Comment Form -->
+      <hr class="my-5">
+      <h4 class="mb-3">Leave a Comment</h4>
+      <form method="post" action="">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <label for="id_comment">Comment*</label>
+        {{ form.comment }}
+        <label for="id_name">Name*</label>
+        {{ form.name }}
+        <label for="id_email">Email*</label>
+        {{ form.email }}
+        <label for="id_website">Website</label>
+        {{ form.website }}
+        <button type="submit" class="btn btn-success mt-3">Post Comment</button>
+      </form>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+      <div class="search-box">
+        <form method="get" action="{% url 'search' %}">
+          <h4>Search</h4>
+          <div class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Search...">
+            <button class="btn btn-primary" type="submit">Search</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="newly-published">
+        <h3>नयाँ पोस्ट</h3>
+        <ul class="list-unstyled mb-0">
+          {% for item in newly_published %}
+          <li>
+            <h5>
+              <a style="text-decoration: none;color: inherit;" href="{% pageurl page %}detail/{{ item.pk }}/">
+                {{ item.get_type_display }} – {{ item.title }}
+              </a>
+            </h5>
+          </li>
+          {% empty %}
+          <li>No recent items.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet"/>
+{% endblock %}

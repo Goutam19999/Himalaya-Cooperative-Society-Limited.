@@ -1,0 +1,132 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags %}
+{% load static %}
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<section class="py-5 bg-light">
+  <div class="container">
+<div class="d-flex align-items-center gap-2 text-success" style="margin-bottom: 20px;">
+  <span class="material-symbols-outlined" style="font-size: 32px;">
+    bolt
+  </span>
+  <b><h3 class="mb-0">यहाँबाट EMI गणना गर्नुहोस्</h3></b>
+</div>
+    <div class="row row-cols-1 row-cols-md-3 g-0">
+      
+      <!-- 🧮 EMI Calculator Form -->
+      <div class="col">
+        <div class="card h-100 rounded-0 p-4">
+          <h3 class="text-success fw-bold mb-4 text-center">🏦 EMI Calculator</h3>
+          <form id="emiForm">
+            <div class="mb-3">
+              <label for="loanAmount" class="form-label">💰 Loan Amount (₹)</label>
+              <input type="number" class="form-control" id="loanAmount" placeholder="e.g. 500000" required>
+            </div>
+            <div class="mb-3">
+              <label for="interestRate" class="form-label">📈 Interest Rate (Annual %)</label>
+              <input type="number" step="0.01" class="form-control" id="interestRate" placeholder="e.g. 9.5" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">📅 Tenure</label>
+              <div class="d-flex gap-2">
+                <select class="form-select" id="tenureYears">
+                  {% for y in year_range %}
+                    <option value="{{ y }}">{{ y }} year{{ y|pluralize }}</option>
+                  {% endfor %}
+                </select>
+                <select class="form-select" id="tenureMonths">
+                  {% for m in month_range %}
+                    <option value="{{ m }}">{{ m }} month{{ m|pluralize }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-success btn-lg">Calculate EMI</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- 📊 EMI Summary Result (Visible by default with dummy content) -->
+      <div class="col">
+        <div class="card h-100 rounded-0 p-4" id="emiResultCard">
+          <h4 class="fw-semibold text-center mb-4">📄 Loan Summary</h4>
+          <ul class="list-group list-group-flush fs-5">
+            <li class="list-group-item">💳 Monthly EMI: ₹<span id="emiAmount">9,876.54</span></li>
+            <li class="list-group-item">📈 Total Interest Payable: ₹<span id="totalInterest">92,587.20</span></li>
+            <li class="list-group-item">💼 Total Payment (Principal + Interest): ₹<span id="totalPayment">5,92,587.20</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 📉 EMI Pie Chart (Visible by default with dummy chart) -->
+      <div class="col">
+        <div class="card h-100 rounded-0 p-4" id="chartCard">
+          <h4 class="text-center mb-4">📊 Payment Breakdown</h4>
+          <canvas id="emiChart" width="300" height="300"></canvas>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  const emiForm = document.getElementById("emiForm");
+
+  function renderChart(principal, interest) {
+    const ctx = document.getElementById('emiChart').getContext('2d');
+
+    if (window.emiChartInstance) {
+      window.emiChartInstance.data.datasets[0].data = [principal, interest];
+      window.emiChartInstance.update();
+    } else {
+      window.emiChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Principal Amount', 'Total Interest'],
+          datasets: [{
+            data: [principal, interest],
+            backgroundColor: ['#4CAF50', '#FFC107'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          plugins: {
+            legend: {
+              position: 'bottom'
+            }
+          }
+        }
+      });
+    }
+  }
+  renderChart(500000, 92587.20);
+  emiForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const principal = parseFloat(document.getElementById("loanAmount").value);
+    const annualRate = parseFloat(document.getElementById("interestRate").value);
+    const years = parseInt(document.getElementById("tenureYears").value);
+    const months = parseInt(document.getElementById("tenureMonths").value);
+    const totalMonths = (years * 12) + months;
+    const monthlyRate = annualRate / 12 / 100;
+
+    const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) /
+                (Math.pow(1 + monthlyRate, totalMonths) - 1);
+
+    const totalPayment = emi * totalMonths;
+    const totalInterest = totalPayment - principal;
+
+    document.getElementById("emiAmount").textContent = emi.toFixed(2);
+    document.getElementById("totalInterest").textContent = totalInterest.toFixed(2);
+    document.getElementById("totalPayment").textContent = totalPayment.toFixed(2);
+
+    renderChart(principal, totalInterest);
+  });
+</script>
+
+{% endblock %}

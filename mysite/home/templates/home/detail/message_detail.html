@@ -1,0 +1,29 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+{% block content %}
+  <div class="container py-5" style="background-color:#f7f7f7;">
+    <div class="row g-4 align-items-start"> <!-- Top-align both columns -->
+    
+      <!-- TEXT COLUMN -->
+      <div class="col-md-6 d-flex flex-column justify-content-start">
+        <div class="message-content fs-5" style="text-align: justify;">
+          {{ message.message|richtext }}
+        </div>
+        <div style="color: #077502; padding-left: 10px;">
+          <h3 class="mb-1"><b>{{ message.name }}</b></h3>
+          <h6><b>{{ message.post }}</b></h6>
+        </div>
+      </div>
+
+      <!-- IMAGE COLUMN -->
+      {% if message.image %}
+      <div class="col-md-6 d-flex align-items-start justify-content-center">
+        <div class="image-wrapper" style="margin-top: 20px;"> <!-- Removes any unintended offset -->
+          {% image message.image fill-600x500 class="img-fluid rounded shadow" %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+{% endblock %}

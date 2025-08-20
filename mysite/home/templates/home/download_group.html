@@ -1,0 +1,174 @@
+{% extends "base2.html" %}
+
+{% block content %}
+<div class="download-section">
+  <h2>{{ intro }}</h2>
+
+  <!-- Group Tabs -->
+  <div class="tabs">
+    {% for group in download_groups %}
+      <button
+        class="tab-link {% if forloop.first %}active{% endif %}"
+        data-target="group-{{ forloop.counter }}">
+        {{ group.name }}
+      </button>
+    {% endfor %}
+  </div>
+
+  <!-- Group Content -->
+  <div class="tab-content">
+    {% for group in download_groups %}
+      <div
+        class="tab-pane {% if forloop.first %}active{% endif %}"
+        id="group-{{ forloop.counter }}">
+
+        {% if group.files.exists %}
+          <div class="table-container">
+            <table class="download-table">
+              <thead>
+                <tr>
+                  <th>विवरण</th>
+                  <th>फाइल</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in group.files.all %}
+                <tr>
+                  <td>{{ item.title }}</td>
+                  <td>
+                    {% if item.file %}
+                      <a href="{{ item.file.url }}" target="_blank" class="btn btn-view"> View</a>
+                      <a href="{{ item.file.url }}" download class="btn btn-download"> Download</a>
+                    {% else %}
+                      <span class="no-file">No file</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p>No files available in this group.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Styling -->
+<style>
+  .download-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .tabs {
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tab-link {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 5px;
+    background-color: #f1f1f1;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .tab-link:hover {
+    background-color: #ddd;
+  }
+
+  .tab-link.active {
+    background-color: #007BFF;
+    color: white;
+  }
+
+  .tab-pane {
+    display: none;
+    border-top: 2px solid #007BFF;
+    padding-top: 20px;
+  }
+
+  .tab-pane.active {
+    display: block;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+
+  .download-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+  }
+
+  .download-table th, .download-table td {
+    padding: 12px 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+  }
+
+  .download-table th {
+    background-color: #359817;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 6px 12px;
+    margin-right: 5px;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .btn-view {
+    background-color: #17a2b8;
+    color: white;
+  }
+
+  .btn-download {
+    background-color: #28a745;
+    color: white;
+  }
+
+  .btn:hover {
+    opacity: 0.9;
+  }
+
+  .no-file {
+    color: #999;
+  }
+</style>
+
+<!-- Tab Switching Script -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const links = document.querySelectorAll(".tab-link");
+    const panes = document.querySelectorAll(".tab-pane");
+
+    links.forEach(link => {
+      link.addEventListener("click", () => {
+        const targetId = link.getAttribute("data-target");
+
+        // Remove active from all
+        links.forEach(l => l.classList.remove("active"));
+        panes.forEach(p => p.classList.remove("active"));
+
+        // Activate current
+        link.classList.add("active");
+        document.getElementById(targetId).classList.add("active");
+      });
+    });
+  });
+</script>
+{% endblock %}

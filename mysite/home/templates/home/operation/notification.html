@@ -1,0 +1,55 @@
+{% extends "base2.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+{% block content %}
+  <div class="container my-4">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      {% for n in notifications %}
+        <div class="col">
+          <div class="card h-100 custom-card">
+            <a href="{% url 'notification_detail' pk=n.id %}" class="no-style"><div class="card-body">
+              <h3 class="card-title">{{ n.title }}</h3>
+              <p class="card-text">{{ n.date }}</p>
+            </div></a>
+            {% if n.image %}
+              <div class="p-2">{% image n.image fill-210x130 class="img-fluid rounded w-100" %}</div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <!-- Pagination Controls -->
+    <nav aria-label="Page navigation" class="mt-5">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">Previous</span>
+          </li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <li class="page-item active">
+              <span class="page-link">{{ num }}</span>
+            </li>
+          {% else %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">Next</span>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+{% endblock %}
