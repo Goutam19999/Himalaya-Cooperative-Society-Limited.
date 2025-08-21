@@ -55,6 +55,9 @@ class MenuItem(models.Model):
         elif self.external_url:
             return self.external_url
         return '#'
+    @property
+    def active_children(self):
+       return self.children.filter(is_active=True).order_by('order')
 
     panels = [
         FieldPanel('title'),

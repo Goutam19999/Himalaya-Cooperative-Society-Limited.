@@ -204,15 +204,15 @@
 
     <!-- Sidebar -->
     <div class="col-md-4">
-      <div class="search-box">
-        <form method="get" action="{% url 'search' %}">
-          <h4>Search</h4>
-          <div class="input-group">
-            <input type="text" name="q" class="form-control" placeholder="Search...">
-            <button class="btn btn-primary" type="submit">Search</button>
-          </div>
-        </form>
-      </div>
+   <div class="search-box">
+  <h4 style="font-weight:700; color:#303431; margin-bottom:1.5rem;">Search</h4>
+  <form id="open-search" method="get" action="{% url 'custom_search' %}">
+    <div class="input-group">
+      <input type="text" id="search-input" name="query" class="form-control" placeholder="Search..." value="{{ query }}">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+</div>
 
       <div class="newly-published">
         <h3>नयाँ पोस्ट</h3>

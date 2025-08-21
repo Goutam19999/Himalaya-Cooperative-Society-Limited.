@@ -19,7 +19,7 @@
   {% if selected_child %}
   <div class="mt-4">
     {% if selected_child.image %}
-      {% image selected_child.image width-800 height-400 as img %}
+      {% image selected_child.image width-800 height-500 as img %}
       <img src="{{ img.url }}" alt="{{ selected_child.title }}" class="img-fluid rounded mb-3">
     {% endif %}
     <h3>{{ selected_child.title }}</h3>

@@ -2,13 +2,31 @@
 {% load wagtailcore_tags wagtailimages_tags %}
 {% block content %}
   <div class="container py-5" style="background-color:#f7f7f7;">
-    <div class="row g-4 align-items-start"> <!-- Top-align both columns -->
-    
+    <div class="row g-4 align-items-start">
+
       <!-- TEXT COLUMN -->
       <div class="col-md-6 d-flex flex-column justify-content-start">
-        <div class="message-content fs-5" style="text-align: justify;">
-          {{ message.message|richtext }}
-        </div>
+
+        {% with message.message|richtext as full_message %}
+          {% with full_message|striptags|wordcount as word_count %}
+            <div class="message-content fs-5" style="text-align: justify;">
+              {% if word_count > 180 %}
+                <div id="truncated-message">
+                  {{ message.message|richtext|truncatewords_html:180 }}...
+                  <button id="read-more-btn" style="border: none; background: none; padding: 0; color: #077502;
+                   cursor: pointer; text-decoration: underline;">थप पढ्नुहोस्</button>
+                </div>
+                <div id="full-message" style="display: none;">
+                  {{ message.message|richtext }}
+                </div>
+              {% else %}
+                {{ message.message|richtext }}
+              {% endif %}
+            </div>
+          {% endwith %}
+        {% endwith %}
+
+        <!-- Name & Post -->
         <div style="color: #077502; padding-left: 10px;">
           <h3 class="mb-1"><b>{{ message.name }}</b></h3>
           <h6><b>{{ message.post }}</b></h6>
@@ -18,12 +36,28 @@
       <!-- IMAGE COLUMN -->
       {% if message.image %}
       <div class="col-md-6 d-flex align-items-start justify-content-center">
-        <div class="image-wrapper" style="margin-top: 20px;"> <!-- Removes any unintended offset -->
+        <div class="image-wrapper" style="margin-top: 20px;">
           {% image message.image fill-600x500 class="img-fluid rounded shadow" %}
         </div>
       </div>
       {% endif %}
-
+      
     </div>
   </div>
+
+  <!-- JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const btn = document.getElementById('read-more-btn');
+      const full = document.getElementById('full-message');
+      const truncated = document.getElementById('truncated-message');
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          full.style.display = 'block';
+          truncated.style.display = 'none';
+        });
+      }
+    });
+  </script>
 {% endblock %}
